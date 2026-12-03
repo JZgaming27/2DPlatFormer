@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class Movement : MonoBehaviour
 {
@@ -9,6 +10,7 @@ public class Movement : MonoBehaviour
     public float jumpforce = 5f;
     public float groundcheckradius = 0.2f;
     private Rigidbody2D rb;
+    public Image healthImage;
     public Transform groundcheck;
     public LayerMask groundlayer;
     private bool isgrounded;
@@ -52,6 +54,7 @@ public class Movement : MonoBehaviour
             }
         }
         SetAnimation(moveinput);
+        healthImage.fillAmount = health / 100f;
     }
     private void FixedUpdate()
     {
