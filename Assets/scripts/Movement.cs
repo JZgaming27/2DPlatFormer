@@ -1,7 +1,10 @@
+using System.Collections;
+using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 public class Movement : MonoBehaviour
 {
+    public int health = 100;
     public float movementspeed = 7f;
     public float jumpforce = 5f;
     public float groundcheckradius = 0.2f;
@@ -10,9 +13,19 @@ public class Movement : MonoBehaviour
     public LayerMask groundlayer;
     private bool isgrounded;
 
+    private Animator animator;
+    private SpriteRenderer spriteRenderer;
+
+    public int extraJumpsValue = 1;
+    private int extrajumps;
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        animator = GetComponent<Animator>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
+
+        extrajumps = extraJumpsValue;
     }
 
     
@@ -21,13 +34,79 @@ public class Movement : MonoBehaviour
         float moveinput = Input.GetAxis("Horizontal");
         rb.linearVelocity = new Vector2(moveinput * movementspeed, rb.linearVelocity.y);
 
-        if (Input.GetKeyDown(KeyCode.Space) && isgrounded)
+        if (isgrounded)
         {
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpforce);
+            extrajumps = extraJumpsValue;
         }
+
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            if (isgrounded)
+            {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpforce);
+            }
+            else if(extrajumps >0)
+            {
+                rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpforce);
+                extrajumps--;
+            }
+        }
+        SetAnimation(moveinput);
     }
     private void FixedUpdate()
     {
         isgrounded = Physics2D.OverlapCircle(groundcheck.position, groundcheckradius, groundlayer);
     }
+    private void SetAnimation(float moveinput)
+    {
+        if (isgrounded)
+        {
+            if (moveinput == 0)
+            {
+                animator.Play("Player_Idle");
+            }
+            else
+            {
+                animator.Play("Player_Run");
+            }
+        }
+        else
+        {
+
+
+            if (rb.linearVelocityY > 0)
+            {
+                animator.Play("Player_Jump");
+            }
+            else
+            {
+                animator.Play("Player_fall");
+            }
+        }
+    }
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+        if(collision.gameObject.tag == "damage") 
+        {
+            health -= 25;
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpforce);
+            StartCoroutine(BlinkRed());
+            if (health <= 0)
+            {
+                Die();
+            }
+        }
+    }
+    private IEnumerator BlinkRed()
+    {
+        spriteRenderer.color = Color.red;
+        yield return new WaitForSeconds(0.1f);
+        spriteRenderer.color = Color.white;
+
+    }
+    private void Die()
+    {
+        UnityEngine.SceneManagement.SceneManager.LoadScene("SampleScene");
+    }
+    
 }
