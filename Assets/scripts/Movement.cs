@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class Movement : MonoBehaviour
 {
     public int health = 100;
+    public int coins;
     public float movementspeed = 7f;
     public float jumpforce = 5f;
     public float groundcheckradius = 0.2f;
