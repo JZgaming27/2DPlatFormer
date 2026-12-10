@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEditor.Experimental.GraphView;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 public class Movement : MonoBehaviour
@@ -11,6 +12,8 @@ public class Movement : MonoBehaviour
     public float jumpforce = 5f;
     public float groundcheckradius = 0.2f;
     private Rigidbody2D rb;
+    public AudioClip jumpclip;
+    public AudioClip hurtclip;
     public Image healthImage;
     public Transform groundcheck;
     public LayerMask groundlayer;
@@ -18,6 +21,7 @@ public class Movement : MonoBehaviour
 
     private Animator animator;
     private SpriteRenderer spriteRenderer;
+    private AudioSource audiosource;
 
     public int extraJumpsValue = 1;
     private int extrajumps;
@@ -27,8 +31,10 @@ public class Movement : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
         spriteRenderer = GetComponent<SpriteRenderer>();
+        audiosource = GetComponent<AudioSource>();
 
         extrajumps = extraJumpsValue;
+       
     }
 
     
@@ -47,13 +53,18 @@ public class Movement : MonoBehaviour
             if (isgrounded)
             {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpforce);
+                PlaySFX(jumpclip);
             }
             else if(extrajumps >0)
             {
                 rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpforce);
                 extrajumps--;
+                PlaySFX(jumpclip);
             }
+
+
         }
+        spriteRenderer.flipX = (rb.linearVelocity.x ) < 0f;
         SetAnimation(moveinput);
         healthImage.fillAmount = health / 100f;
     }
@@ -92,6 +103,7 @@ public class Movement : MonoBehaviour
     {
         if(collision.gameObject.tag == "damage") 
         {
+            PlaySFX(hurtclip);
             health -= 25;
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpforce);
             StartCoroutine(BlinkRed());
@@ -110,7 +122,12 @@ public class Movement : MonoBehaviour
     }
     private void Die()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene("SampleScene");
+        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
     }
-    
+    public void PlaySFX(AudioClip audioclip, float volume = 1f)
+    {
+        audiosource.clip = audioclip;
+        audiosource.volume = volume;
+        audiosource.Play();
+    }
 }
