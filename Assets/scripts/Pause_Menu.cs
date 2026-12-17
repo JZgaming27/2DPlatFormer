@@ -21,8 +21,8 @@ public class Menu : MonoBehaviour
             Time.timeScale = 1f;
         
     }
-    /*public void MainMenuButton()
+    public void MainMenuButton()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene("");
-    */
+        UnityEngine.SceneManagement.SceneManager.LoadScene("Main Menu");
+    }
 }
